@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STICKFIST - Admin</title>
+<style>
+  body { margin:0; font-family: Arial, sans-serif; background:#f5efe0; color:#181614; }
+  header { background:#181614; color:#f5c542; padding:14px 18px; font-weight:900; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; }
+  main { padding:14px; max-width:1100px; margin:auto; }
+  .card { background:#fbf6e8; border:3px solid #181614; box-shadow:4px 4px 0 #181614; padding:14px; margin-bottom:16px; overflow-x:auto; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:16px; }
+  .stat { background:#181614; color:#f5c542; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:24px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:680px; }
+  td, th { border-bottom:1px solid #d6cdb6; padding:6px 4px; text-align:left; vertical-align:middle; }
+  th { background:#ece4cf; }
+  .on { color:#15803d; font-weight:900; }
+  .off { color:#888; }
+  .ban { color:#c0392b; font-weight:900; }
+  button { font:900 12px Arial; padding:7px 9px; border:2px solid #181614; background:#f5c542; cursor:pointer; margin:2px; }
+  button.danger { background:#c0392b; color:#fff; }
+  button.dark { background:#181614; color:#f5c542; }
+  input { font:16px Arial; padding:9px; border:3px solid #181614; width:100%; box-sizing:border-box; }
+  .hidden { display:none; }
+  .note { font-size:12px; opacity:.75; }
+  pre { white-space:pre-wrap; word-break:break-all; font-size:12px; background:#fff; border:2px solid #181614; padding:10px; max-height:260px; overflow:auto; }
+</style>
+</head>
+<body>
+<header><span>STICKFIST • ADMIN</span><button class="dark" id="btn-logout" type="button">KELUAR</button></header>
+<main>
+
+  <section id="gate" class="card">
+    <h2>Masuk Admin</h2>
+    <input type="password" id="pw" placeholder="Password admin" autocomplete="off">
+    <label class="note"><input type="checkbox" id="pw-show" style="width:auto"> tampilkan password</label>
+    <p><button id="btn-login" type="button">MASUK</button></p>
+    <p class="note" id="gate-msg"></p>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="stats">
+      <div class="stat">Total akun<b id="st-total">0</b></div>
+      <div class="stat">Online<b id="st-online">0</b></div>
+      <div class="stat">Admin<b id="st-admin">0</b></div>
+      <div class="stat">Dibanned<b id="st-banned">0</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Akun (semua pemain)</h2>
+      <table>
+        <thead><tr><th>Nama</th><th>Peran</th><th>Status</th><th>Terakhir online</th><th>Lokasi</th><th>Ink</th><th>Aksi</th></tr></thead>
+        <tbody id="acc-body"></tbody>
+      </table>
+      <p class="note">Online = aktif dalam 2 menit terakhir. Lokasi berdasarkan kota dari alamat internet.</p>
+    </div>
+
+    <div class="card">
+      <h2>Detail Akun</h2>
+      <p id="detail-title" class="note">Tekan LIHAT pada akun.</p>
+      <pre id="detail-json"></pre>
+    </div>
+
+    <div class="card">
+      <h2>Beri Ink</h2>
+      <p class="note" id="ink-target">Pilih akun dengan tombol BERI INK.</p>
+      <input type="number" id="ink-amount" value="500" min="1">
+      <p><button id="btn-give-ink" type="button" class="dark">BERI INK</button></p>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const PASS_HASH = "5b52c40b39542df03487991e09ad2c885c4745ee535b9f7cab7b2c68ebca8da1";
+  const ONLINE_MS = 2 * 60 * 1000;
+  let users = {}, presence = {}, saves = {}, selected = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function fmt(t) { return t ? new Date(t).toLocaleString("id-ID") : "-"; }
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  let db = null;
+  function connect() {
+    if (db) return;
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    db = firebase.database();
+    db.ref("users").on("value", (s) => { users = s.val() || {}; render(); });
+    db.ref("presence").on("value", (s) => { presence = s.val() || {}; render(); });
+    db.ref("saves").on("value", (s) => { saves = s.val() || {}; render(); });
+  }
+
+  function render() {
+    const now = Date.now();
+    const uids = Object.keys(users).sort((a, b) => (users[a].name || "").localeCompare(users[b].name || ""));
+    let online = 0, admins = 0, banned = 0;
+    const rows = uids.map((uid) => {
+      const u = users[uid] || {};
+      const p = presence[uid] || {};
+      const isOnline = p.t && now - p.t < ONLINE_MS;
+      if (isOnline) online++;
+      if (u.isAdmin) admins++;
+      if (u.banned) banned++;
+      const ink = (saves[uid] && saves[uid].profile && saves[uid].profile.inkDrops) || 0;
+      const loc = p.city ? `${esc(p.city)}, ${esc(p.country || "")}` : "-";
+      return `<tr>
+        <td><b>${esc(u.name || "?")}</b></td>
+        <td>${u.isAdmin ? "ADMIN" : "pemain"}</td>
+        <td>${u.banned ? '<span class="ban">BANNED</span>' : isOnline ? '<span class="on">online</span>' : '<span class="off">offline</span>'}</td>
+        <td>${esc(fmt(p.t))}</td>
+        <td>${loc}</td>
+        <td>${ink}</td>
+        <td>
+          <button data-act="view" data-uid="${uid}" type="button">LIHAT</button>
+          <button data-act="ink" data-uid="${uid}" type="button">BERI INK</button>
+          <button data-act="ban" data-uid="${uid}" type="button">${u.banned ? "UNBAN" : "BAN"}</button>
+          <button data-act="adm" data-uid="${uid}" type="button" class="dark">${u.isAdmin ? "CABUT ADMIN" : "JADIKAN ADMIN"}</button>
+          <button data-act="reset" data-uid="${uid}" type="button">RESET PROGRES</button>
+        </td>
+      </tr>`;
+    }).join("");
+    $("acc-body").innerHTML = rows || `<tr><td colspan="7">Belum ada akun.</td></tr>`;
+    $("st-total").textContent = uids.length;
+    $("st-online").textContent = online;
+    $("st-admin").textContent = admins;
+    $("st-banned").textContent = banned;
+    if (selected) {
+      $("ink-target").textContent = `Target: ${(users[selected] && users[selected].name) || "?"}`;
+    }
+  }
+
+  $("acc-body").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b || !db) return;
+    const act = b.dataset.act;
+    const uid = b.dataset.uid;
+    const u = users[uid] || {};
+    if (act === "view") {
+      selected = uid;
+      $("detail-title").textContent = `Akun: ${u.name || "?"}`;
+      $("detail-json").textContent = JSON.stringify({ akun: u, presence: presence[uid] || null, progres: saves[uid] || null }, null, 2);
+    }
+    if (act === "ink") { selected = uid; $("ink-target").textContent = `Target: ${u.name || "?"}`; }
+    if (act === "ban") { await db.ref(`users/${uid}/banned`).set(!u.banned); }
+    if (act === "adm") { await db.ref(`users/${uid}/isAdmin`).set(!u.isAdmin); }
+    if (act === "reset") {
+      if (!confirm(`Reset progres ${u.name}? Ink, RP, dan hero kembali ke awal.`)) return;
+      await db.ref(`saves/${uid}`).remove();
+    }
+    render();
+  });
+
+  $("btn-give-ink").addEventListener("click", async () => {
+    if (!selected || !db) return alert("Pilih akun dulu (tombol BERI INK).");
+    const amount = Math.max(1, parseInt($("ink-amount").value, 10) || 0);
+    const ref = db.ref(`saves/${selected}/profile/inkDrops`);
+    await ref.transaction((v) => (v || 0) + amount);
+    alert(`+${amount} Ink diberikan ke ${(users[selected] && users[selected].name) || "akun"}.`);
+  });
+
+  function showPanel(ok) {
+    $("gate").classList.toggle("hidden", ok);
+    $("panel").classList.toggle("hidden", !ok);
+    if (ok) connect();
+  }
+  $("pw-show").addEventListener("change", (e) => { $("pw").type = e.target.checked ? "text" : "password"; });
+  $("btn-login").addEventListener("click", async () => {
+    if ((await sha256Hex($("pw").value)) === PASS_HASH) {
+      sessionStorage.setItem("admin_ok", "1");
+      $("pw").value = "";
+      $("gate-msg").textContent = "";
+      showPanel(true);
+    } else {
+      $("gate-msg").textContent = "Password salah.";
+    }
+  });
+  $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-login").click(); });
+  $("btn-logout").addEventListener("click", () => { sessionStorage.removeItem("admin_ok"); showPanel(false); });
+  showPanel(sessionStorage.getItem("admin_ok") === "1");
+</script>
+</body>
+</html>

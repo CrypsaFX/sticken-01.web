@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>STICKFIST: Iron Ink Tournament — Lobby</title>
+  <style>
+    :root {
+      --bg-image: url("lobby_bg.jpg");
+      --ink-dark: #1d1b18;
+      --ink-red: #b92b27;
+      --ink-gold: #f5b62b;
+      --ink-green: #216e4e;
+      --paper: #f8f3e6;
+      --paper-alt: #eee6d3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink-dark);
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background-color: var(--paper);
+      background-image: var(--bg-image);
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: none;
+      overflow: hidden;
+      container-type: inline-size;
+    }
+
+    .stage.debug .slot {
+      outline: 2px dashed rgba(255, 0, 0, 0.85) !important;
+      background: rgba(255, 0, 0, 0.08) !important;
+    }
+
+    .slot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: var(--ink-dark);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .ico {
+      width: 0.95cqw;
+      height: 0.95cqw;
+      vertical-align: middle;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ================= TOP BAR ================= */
+    .brand-logo {
+      position: absolute;
+      left: 7%;
+      top: 10%;
+      width: 24%;
+      pointer-events: none;
+      transform: rotate(-3deg);
+    }
+
+    .brand-logo h1 {
+      font-size: 3.1cqw;
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: #161412;
+      text-shadow: 2px 2px 0 rgba(245, 182, 43, 0.45);
+    }
+
+    .brand-logo span {
+      display: block;
+      font-size: 0.95cqw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-top: 0.25cqw;
+      color: #2c2722;
+    }
+
+    .top-bar {
+      position: absolute;
+      left: 42.5%;
+      top: 8.5%;
+      width: 51.5%;
+      height: 7.5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7cqw;
+      font-size: 0.9cqw;
+      font-weight: 800;
+    }
+
+    .top-stat {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .top-stat .val-line {
+      display: flex;
+      align-items: center;
+      gap: 0.28cqw;
+    }
+
+    .top-stat small {
+      font-size: 0.66cqw;
+      color: #5b5349;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.25cqw;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45cqw;
+    }
+
+    .chip-btn {
+      background: rgba(29, 27, 24, 0.08);
+      border: 1.5px solid #2b2723;
+      border-radius: 3px;
+      padding: 0.32cqw 0.55cqw;
+      font-size: 0.7cqw;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28cqw;
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover { background: var(--ink-gold); }
+    .chip-btn.on { background: #1d1b18; color: var(--ink-gold); }
+
+    /* ================= LEFT MENU ================= */
+    .fight-header {
+      left: 7.0%;
+      top: 28.0%;
+      width: 18.0%;
+      height: 6.4%;
+      transform: rotate(-2deg);
+      display: flex;
+      align-items: center;
+      padding-left: 0.9cqw;
+      font-size: 1.1cqw;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .fight-header:hover,
+    .fight-header.active {
+      background: rgba(255, 255, 255, 0.25);
+      transform: rotate(-2deg) translateX(0.35cqw);
+    }
+
+    .fight-submenu {
+      position: absolute;
+      left: 7.5%;
+      top: 34.8%;
+      width: 16.5%;
+      height: 10.2%;
+      transform: rotate(-2deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25cqw;
+      padding: 0.4cqw 0.8cqw;
+      transition: opacity 0.18s ease;
+    }
+
+    .fight-submenu.collapsed {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .sub-btn {
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-size: 0.95cqw;
+      font-weight: 700;
+      color: #2b2723;
+      cursor: pointer;
+      padding: 0.15cqw 0.4cqw;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      gap: 0.4cqw;
+    }
+
+    .sub-btn:hover { background: rgba(245, 182, 43, 0.35); }
+    .sub-btn.selected { background: #1d1b18; color: var(--ink-gold); }
+
+    .menu-strip {
+      display: flex;
+      align-items: center;
+      padding-left: 0.9cqw;
+      font-size: 1.0cqw;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: left;
+      transform: rotate(-1.7deg);
+    }
+
+    .menu-strip:hover {
+      background: rgba(245, 182, 43, 0.28);
+      transform: rotate(-1.7deg) translateX(0.55cqw);
+    }
+
+    .menu-strip.active {
+      background: rgba(29, 27, 24, 0.12);
+      border-left: 0.35cqw solid var(--ink-red);
+    }
+
+    #btn-online      { left: 7.3%; top: 46.5%; width: 14.0%; height: 5.0%; }
+    #btn-story       { left: 7.3%; top: 53.0%; width: 14.6%; height: 5.2%; }
+    #btn-training    { left: 7.3%; top: 59.8%; width: 23.3%; height: 5.8%; }
+    #btn-customize   { left: 7.5%; top: 67.5%; width: 18.6%; height: 5.5%; }
+    #btn-leaderboard { left: 7.5%; top: 74.5%; width: 18.6%; height: 5.5%; }
+    #btn-settings    { left: 7.5%; top: 82.2%; width: 9.8%;  height: 5.2%; }
+
+    /* ================= CENTER FIGHTER SHOWCASE ================= */
+    .fighter-display {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      width: 34%;
+      height: 69%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.45cqw;
+      pointer-events: none;
+    }
+
+    .fighter-name {
+      font-size: 2.35cqw;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      line-height: 1;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
+      margin-bottom: 0.1cqw;
+    }
+
+    .fighter-sprite-wrap {
+      width: 18.5cqw;
+      height: 20.5cqw;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(var(--char-x, 0cqw), var(--char-y, -0.5cqw));
+      pointer-events: none;
+    }
+
+    .fighter-sprite-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fighter-fallback-dot {
+      width: 6cqw;
+      height: 6cqw;
+      border-radius: 50%;
+      border: 0.35cqw solid #1d1b18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2cqw;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 5cqw;
+    }
+
+    .fighter-card {
+      text-align: center;
+      background: rgba(248, 243, 230, 0.88);
+      border: 2px solid #1d1b18;
+      box-shadow: 3px 3px 0 rgba(29, 27, 24, 0.25);
+      border-radius: 4px;
+      padding: 0.65cqw 1.15cqw;
+      pointer-events: auto;
+      max-width: 96%;
+    }
+
+    .fighter-card .style {
+      font-size: 0.82cqw;
+      font-weight: 900;
+      color: var(--ink-red);
+      margin-bottom: 0.16cqw;
+    }
+
+    .fighter-card .desc {
+      font-size: 0.7cqw;
+      color: #463f38;
+      max-width: 24cqw;
+    }
+
+    .fighter-loadout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.28cqw;
+      margin-top: 0.4cqw;
+    }
+
+    .badge-mini {
+      background: #1d1b18;
+      color: var(--ink-gold);
+      font-size: 0.6cqw;
+      font-weight: 800;
+      padding: 0.14cqw 0.42cqw;
+      border-radius: 2px;
+      letter-spacing: 0.02em;
+    }
+
+    .switch-controls {
+      display: flex;
+      gap: 0.5cqw;
+      margin-top: 0.48cqw;
+      justify-content: center;
+    }
+
+    .switch-controls button {
+      background: #1d1b18;
+      color: #fff;
+      border: none;
+      padding: 0.24cqw 0.65cqw;
+      font-size: 0.7cqw;
+      font-weight: 800;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .switch-controls button:hover { background: var(--ink-red); }
+
+    /* ================= RIGHT PANELS ================= */
+    .party-header {
+      position: absolute;
+      left: 74.0%;
+      top: 20.8%;
+      width: 19.9%;
+      height: 3.8%;
+      display: flex;
+      align-items: center;
+      padding-left: 0.8cqw;
+      color: #fff;
+      font-size: 0.82cqw;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .party-row {
+      display: flex;
+      align-items: center;
+      font-size: 0.82cqw;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .party-row .tag {
+      width: 18%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75cqw;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .party-row .label {
+      padding-left: 0.7cqw;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .party-row:hover { background: rgba(245, 182, 43, 0.2); }
+
+    #party-p1 { left: 74.5%; top: 25.6%; width: 18.8%; height: 4.5%; }
+    #party-p2 { left: 74.5%; top: 31.1%; width: 18.8%; height: 4.5%; }
+    #party-p3 { left: 74.5%; top: 36.6%; width: 18.8%; height: 4.5%; }
+
+    .p1-tag { background: #3b5e7c; }
+    .p2-tag { background: #b2403f; }
+    .p3-tag { background: #6c6a64; }
+
+    #btn-event {
+      left: 74.0%;
+      top: 45.0%;
+      width: 19.9%;
+      height: 13.4%;
+      color: #fff;
+      text-align: left;
+      padding: 0.9cqw 1.0cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25cqw;
+    }
+
+    #btn-event:hover { background: rgba(245, 182, 43, 0.14); }
+    #btn-event small { font-size: 0.68cqw; color: #d6cbb8; font-weight: 700; }
+    #btn-event strong { font-size: 1.15cqw; color: var(--ink-gold); letter-spacing: 0.03em; }
+    #btn-event .event-pill {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--ink-green);
+      color: #fff;
+      padding: 0.12cqw 0.45cqw;
+      font-size: 0.62cqw;
+      font-weight: 800;
+      border-radius: 2px;
+      margin-top: 0.1cqw;
+    }
+
+    .chat-header {
+      position: absolute;
+      left: 74.0%;
+      top: 60.5%;
+      width: 19.9%;
+      height: 3.5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.8cqw;
+      color: #fff;
+      font-size: 0.78cqw;
+      font-weight: 800;
+    }
+
+    .chat-messages {
+      position: absolute;
+      left: 74.6%;
+      top: 64.5%;
+      width: 18.7%;
+      height: 9.2%;
+      overflow-y: auto;
+      padding: 0.3cqw 0.45cqw;
+      font-size: 0.72cqw;
+      line-height: 1.35;
+      color: #f0ece2;
+      scrollbar-width: thin;
+    }
+
+    .chat-messages div { margin-bottom: 0.2cqw; word-break: break-word; }
+    .chat-messages .sys { color: #f5b62b; }
+    .chat-messages .user { color: #8ad3ff; font-weight: 700; }
+
+    .chat-form {
+      position: absolute;
+      left: 74.6%;
+      top: 74.2%;
+      width: 18.7%;
+      height: 3.1%;
+      display: flex;
+    }
+
+    .chat-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 0.72cqw;
+      padding: 0 0.4cqw;
+      outline: none;
+    }
+
+    .chat-form input::placeholder { color: #b7b2a8; }
+    .chat-form button {
+      background: var(--ink-gold);
+      color: #1d1b18;
+      border: none;
+      padding: 0 0.55cqw;
+      font-size: 0.68cqw;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    #btn-find-match {
+      left: 73.5%;
+      top: 79.8%;
+      width: 20.8%;
+      height: 9.2%;
+      transform: rotate(-1deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #1a1714;
+    }
+
+    #btn-find-match:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: rotate(-1deg) scale(1.02);
+    }
+
+    #btn-find-match .main { font-size: 1.55cqw; line-height: 1; }
+    #btn-find-match .sub { font-size: 0.76cqw; margin-top: 0.2cqw; letter-spacing: 0.04em; }
+
+    #btn-find-match.searching {
+      background: rgba(185, 43, 39, 0.9);
+      color: #fff;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.85; }
+      to   { opacity: 1; }
+    }
+
+    /* ================= BOTTOM BAR ================= */
+    .bottom-bar {
+      position: absolute;
+      left: 50%;
+      top: 94.2%;
+      width: 48%;
+      height: 5.5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      color: #f3ede0;
+      font-size: 0.75cqw;
+      font-weight: 700;
+    }
+
+    .bottom-bar button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.3cqw;
+    }
+
+    .bottom-bar button:hover { color: var(--ink-gold); }
+
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.3cqw;
+      height: 1.3cqw;
+      padding: 0 0.25cqw;
+      border-radius: 50%;
+      border: 1.5px solid #f3ede0;
+      font-size: 0.65cqw;
+      font-weight: 900;
+    }
+
+    /* ================= MODAL PANEL (Ringan tanpa blur berat) ================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 15, 12, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 60%;
+      max-height: 82%;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 4px solid #1d1b18;
+      box-shadow: 8px 8px 0 rgba(29, 27, 24, 0.85);
+      padding: 1.8cqw;
+      position: relative;
+      transform: rotate(-0.3deg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #1d1b18;
+      padding-bottom: 0.7cqw;
+      margin-bottom: 1.1cqw;
+    }
+
+    .modal-header h2 { font-size: 1.5cqw; text-transform: uppercase; font-weight: 900; }
+
+    .close-btn, .act-btn {
+      background: #1d1b18;
+      color: #fff;
+      border: 2px solid #1d1b18;
+      padding: 0.35cqw 0.8cqw;
+      font-size: 0.8cqw;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: var(--ink-red); border-color: var(--ink-red); }
+    .act-btn.gold { background: var(--ink-gold); color: #1d1b18; }
+    .act-btn.gold:hover { background: #1d1b18; color: var(--ink-gold); }
+    .act-btn.green { background: var(--ink-green); color: #fff; border-color: var(--ink-green); }
+    .act-btn.danger { background: var(--ink-red); color: #fff; border-color: var(--ink-red); }
+    .act-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .modal-body { font-size: 0.9cqw; line-height: 1.48; }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8cqw;
+      margin-top: 0.75cqw;
+    }
+
+    .modal-item {
+      background: var(--paper-alt);
+      border: 2px solid #1d1b18;
+      padding: 0.75cqw 0.95cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32cqw;
+    }
+
+    .modal-item.equipped {
+      border-color: var(--ink-green);
+      box-shadow: inset 0 0 0 2px rgba(33, 110, 78, 0.25);
+    }
+
+    .modal-item button { align-self: flex-start; margin-top: 0.25cqw; }
+
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 0.86cqw; }
+    .rank-table th, .rank-table td { border: 1.5px solid #1d1b18; padding: 0.42cqw 0.65cqw; text-align: left; }
+    .rank-table th { background: #1d1b18; color: var(--ink-gold); }
+    .rank-table tr.me td { background: rgba(245, 182, 43, 0.28); font-weight: 800; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1cqw;
+      padding: 0.55cqw 0;
+      border-bottom: 1.5px dashed rgba(29, 27, 24, 0.25);
+    }
+
+    .inline-form { display: flex; gap: 0.45cqw; align-items: center; }
+    .inline-form input[type="text"],
+    .setting-row select {
+      border: 2px solid #1d1b18;
+      background: #fffdf7;
+      padding: 0.28cqw 0.5cqw;
+      font-size: 0.82cqw;
+      font-weight: 700;
+      color: var(--ink-dark);
+      outline: none;
+    }
+
+    .notif-item {
+      background: var(--paper-alt);
+      border: 2px solid #1d1b18;
+      padding: 0.6cqw 0.8cqw;
+      margin-bottom: 0.5cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8cqw;
+    }
+    .notif-item.unread { border-left: 0.45cqw solid var(--ink-red); }
+
+    .save-meta {
+      margin-top: 0.8cqw;
+      font-size: 0.74cqw;
+      color: #5b5349;
+      background: var(--paper-alt);
+      padding: 0.5cqw 0.75cqw;
+      border: 1.5px dashed rgba(29, 27, 24, 0.35);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 4%;
+      transform: translateX(-50%) translateY(-150%);
+      background: #1d1b18;
+      color: var(--ink-gold);
+      border: 2px solid var(--ink-gold);
+      padding: 0.45cqw 1.2cqw;
+      font-size: 0.84cqw;
+      font-weight: 900;
+      z-index: 60;
+      transition: transform 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  
+.fighter-card { display: none !important; }
+</style>
+</head>
+<body>
+<div id="auth-gate" style="position:fixed;inset:0;z-index:1000;background:#f5efe0 url('loading_game.png') center/cover no-repeat;display:none;align-items:center;justify-content:center;">
+  <div style="background:#fbf6e8;border:3px solid #181614;box-shadow:6px 6px 0 #181614;padding:20px;width:min(90vw,340px);font-family:Arial,sans-serif;color:#181614">
+    <h2 style="margin:0 0 12px">MASUK / DAFTAR</h2>
+    <input id="auth-name" placeholder="Nama pemain" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:3px solid #181614;font:16px Arial">
+    <input id="auth-pass" type="password" placeholder="Password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:3px solid #181614;font:16px Arial">
+    <div style="display:flex;gap:8px">
+      <button id="auth-login" style="flex:1;font:900 15px Arial;padding:10px;border:3px solid #181614;background:#f5c542;cursor:pointer">MASUK</button>
+      <button id="auth-reg" style="flex:1;font:900 15px Arial;padding:10px;border:3px solid #181614;background:#181614;color:#f5c542;cursor:pointer">DAFTAR</button>
+    </div>
+    <p id="auth-msg" style="font-size:13px;min-height:18px;margin:10px 0 0"></p>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const fbApp = firebase.initializeApp(window.FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const ADMIN_NAME = "admin"; // nama akun pemilik; akun dengan nama ini otomatis jadi admin saat daftar
+
+  function emailOf(name) { return name.toLowerCase() + "@stickfist.app"; }
+  function accLoad() { return {}; } // sisa lama, tidak dipakai lagi
+  function currentUser() {
+    try { return JSON.parse(localStorage.getItem("stickfist_profile") || "null"); } catch (_) { return null; }
+  }
+  function isAdminUser() { const u = currentUser(); return !!(u && u.isAdmin); }
+  function showAuthGate(show) {
+    document.getElementById("auth-gate").style.display = show ? "flex" : "none";
+  }
+  function authMsg(t) { document.getElementById("auth-msg").textContent = t; }
+
+  // simpan progres ke server setiap kali progres lokal disimpan
+  let pushTimer = null;
+  function pushCloudSave() {
+    const u = currentUser();
+    if (!u) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
+      const raw = localStorage.getItem("stickfist_lobby_save_v1__" + u.name);
+      if (raw) db.ref("saves/" + u.uid).set(JSON.parse(raw)).catch(() => {});
+    }, 1500);
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      if (!navigator.onLine && currentUser()) { showAuthGate(false); return; } // offline: lanjut dengan profil tersimpan
+      localStorage.removeItem("stickfist_profile");
+      showAuthGate(true);
+      return;
+    }
+    let prof = null;
+    try {
+      prof = await Promise.race([
+        db.ref("users/" + user.uid).get().then((s) => s.val()),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))
+      ]);
+    } catch (e) {
+      // offline: pakai profil yang tersimpan di HP
+      if (currentUser()) { showAuthGate(false); return; }
+      authMsg("Tidak bisa terhubung ke server. Coba lagi saat online.");
+      return;
+    }
+    if (!prof) { authMsg("Akun tidak ditemukan di database."); return; }
+    if (prof.banned) { authMsg("Akun ini sudah dibanned."); await auth.signOut(); return; }
+    const first = localStorage.getItem("stickfist_user") !== prof.name;
+    localStorage.setItem("stickfist_user", prof.name);
+    localStorage.setItem("stickfist_profile", JSON.stringify({ uid: user.uid, name: prof.name, isAdmin: !!prof.isAdmin, banned: false }));
+    // perangkat baru: ambil progres dari server
+    if (!localStorage.getItem("stickfist_lobby_save_v1__" + prof.name)) {
+      const cloud = (await db.ref("saves/" + user.uid).get()).val();
+      if (cloud) localStorage.setItem("stickfist_lobby_save_v1__" + prof.name, JSON.stringify(cloud));
+      location.reload();
+      return;
+    }
+    if (first) { location.reload(); return; }
+    showAuthGate(false);
+  });
+
+  document.getElementById("auth-login").addEventListener("click", async () => {
+    const name = document.getElementById("auth-name").value.trim();
+    const pass = document.getElementById("auth-pass").value;
+    if (!name || !pass) return authMsg("Isi nama dan password.");
+    try {
+      await auth.signInWithEmailAndPassword(emailOf(name), pass);
+    } catch (e) {
+      authMsg(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" || e.code === "auth/user-not-found"
+        ? "Nama atau password salah." : "Gagal masuk: " + (e.message || e.code));
+    }
+  });
+
+  document.getElementById("auth-reg").addEventListener("click", async () => {
+    const name = document.getElementById("auth-name").value.trim();
+    const pass = document.getElementById("auth-pass").value;
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return authMsg("Nama 3-16 huruf/angka/_.");
+    if (pass.length < 6) return authMsg("Password minimal 6 karakter.");
+    try {
+      const cred = await auth.createUserWithEmailAndPassword(emailOf(name), pass);
+      await db.ref("users/" + cred.user.uid).set({
+        name: name,
+        isAdmin: name.toLowerCase() === ADMIN_NAME,
+        banned: false,
+        created: Date.now()
+      });
+      location.reload();
+    } catch (e) {
+      authMsg(e.code === "auth/email-already-in-use" ? "Nama sudah dipakai." : "Gagal daftar: " + (e.message || e.code));
+    }
+  });
+</script>
+  <div class="stage" id="stage">
+    <div class="toast" id="toast">Siap bertarung!</div>
+
+    <div class="brand-logo">
+      <h1>STICKFIST</h1>
+      <span>IRON INK TOURNAMENT</span>
+    </div>
+
+    <div class="top-bar">
+      <div class="top-stat">
+        <span id="top-name">PLAYER: KURO_01</span>
+        <small id="top-level">LEVEL 24</small>
+      </div>
+      <div class="top-stat">
+        <span id="top-rank">RANK: IRON INK [IV]</span>
+        <small id="top-rp">1,240 RP</small>
+      </div>
+      <div class="top-stat">
+        <span class="val-line">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-13-7-13z"/></svg>
+          <span id="top-ink">3,200 INK</span>
+        </span>
+        <small>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span id="top-tokens">150 TOKENS</span>
+        </small>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="chip-btn" id="btn-map" title="Pilih arena online atau acak">MAP: ACAK</button>
+        <button type="button" class="chip-btn" id="btn-region" title="Klik untuk ganti region">SEA • 18ms</button>
+        <button type="button" class="chip-btn" id="btn-notif" title="Notifikasi & hadiah harian">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-count">2</span>
+        </button>
+        <button type="button" class="chip-btn" id="btn-debug" title="Garis bantu posisi tombol">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18"/><path d="M3 12h18M12 3v18"/></svg>
+          Kalibrasi
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="slot fight-header active" id="btn-fight">Fight / Matchmaking</button>
+
+    <div class="fight-submenu" id="fight-submenu">
+      <button type="button" class="sub-btn selected" data-mode="RANKED">• Ranked</button>
+      <button type="button" class="sub-btn" data-mode="QUICK MATCH">• Quick Match</button>
+      <button type="button" class="sub-btn" data-mode="TOURNAMENT">• Tournament</button>
+    </div>
+
+    <button type="button" class="slot menu-strip" id="btn-online">Online Lobbies</button>
+    <button type="button" class="slot menu-strip" id="btn-story">Story &amp; Arcade</button>
+    <button type="button" class="slot menu-strip" id="btn-training">Training Room (Sketch Lab)</button>
+    <button type="button" class="slot menu-strip" id="btn-customize">Customize / Ink Shop</button>
+    <button type="button" class="slot menu-strip" id="btn-leaderboard">Leaderboards &amp; Clan</button>
+    <button type="button" class="slot menu-strip" id="btn-settings">Settings</button>
+
+    <div class="fighter-display">
+      <div class="fighter-name" id="fighter-name">KURO</div>
+      <div class="fighter-sprite-wrap" id="fighter-sprite-wrap">
+        <canvas id="lobby-char-cv" width="240" height="270"></canvas>
+      </div>
+      <div class="fighter-card">
+        <div class="style" id="fighter-style">Fine-Liner • Mishima Style</div>
+        <div class="desc" id="fighter-desc">All-rounder cepat dengan Lightning Nib Punch dan wavedash.</div>
+        <div class="fighter-loadout" id="fighter-loadout"></div>
+        <div class="switch-controls">
+          <button type="button" id="btn-prev-fighter">&lt; Sebelumnya</button>
+          <button type="button" id="btn-next-fighter">Ganti Petarung &gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="party-header" id="party-header">PARTY / ROOM #012</div>
+    <button type="button" class="slot party-row" id="party-p1">
+      <span class="tag p1-tag">P1</span>
+      <span class="label" id="p1-label">KURO_01 (HOST)</span>
+    </button>
+    <button type="button" class="slot party-row" id="party-p2">
+      <span class="tag p2-tag">P2</span>
+      <span class="label" id="p2-label">SARI_SILAT [READY]</span>
+    </button>
+    <button type="button" class="slot party-row" id="party-p3">
+      <span class="tag p3-tag">P3</span>
+      <span class="label" id="p3-label">[+] INVITE PEMAIN</span>
+    </button>
+
+    <button type="button" class="slot" id="btn-event">
+      <small>TOURNAMENT / EVENT BANNER</small>
+      <strong>INK MASTERS OPEN</strong>
+      <small id="event-status">2d 04h tersisa • Klik untuk detail</small>
+    </button>
+
+    <div class="chat-header">
+      <span>LOBBY CHAT</span>
+      <span style="font-size:0.62cqw; color:#d6cbb8;">AUTO-SAVE</span>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Ketik pesan..." autocomplete="off" maxlength="120" />
+      <button type="submit">KIRIM</button>
+    </form>
+
+    <button type="button" class="slot" id="btn-find-match">
+      <span class="main" id="find-match-title">FIND MATCH</span>
+      <span class="sub" id="find-match-sub">MODE: RANKED • READY</span>
+    </button>
+
+    <div class="bottom-bar">
+      <button type="button" id="hint-select"><span class="key-badge">A</span> SELECT</button>
+      <button type="button" id="hint-back"><span class="key-badge">B</span> BACK</button>
+      <button type="button" id="hint-chat"><span class="key-badge">X</span> OPEN CHAT</button>
+      <button type="button" id="hint-party"><span class="key-badge">Y</span> PARTY</button>
+      <button type="button" id="hint-switch"><span class="key-badge">RT</span> SWITCH FIGHTER</button>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">MENU</h2>
+          <button type="button" class="close-btn" id="modal-close">X TUTUP (ESC)</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="helper.js"></script>
+  <script>
+    const STORAGE_KEY = "stickfist_lobby_save_v1__" + (localStorage.getItem("stickfist_user") || "guest");
+    const regions = ["SEA • 18ms", "SG • 22ms", "JP • 54ms", "EU • 168ms"];
+
+    const fighters = [
+      {
+        name: "KURO", slug: "kuro", letter: "K", color: "#1b1a18",
+        src: "assets/hero/kuro.png",
+        style: "Fine-Liner • Mishima Style",
+        desc: "All-rounder cepat dengan Lightning Nib Punch dan wavedash."
+      },
+      {
+        name: "SARI", slug: "sari", letter: "S", color: "#b92b27",
+        src: "assets/hero/sari.png",
+        style: "Red Brush • Pencak Silat",
+        desc: "Spesialis mix-up cepat, stance harimau merunduk, dan sapuan kaki."
+      },
+      {
+        name: "BRUTUS", slug: "brutus", letter: "B", color: "#3f464e",
+        src: "assets/hero/brutus.png",
+        style: "Chalk Titan • Grappler",
+        desc: "Lambat tapi mematikan, andalan chain grab & wall break."
+      },
+      {
+        name: "ZED", slug: "zed", letter: "Z", color: "#0e7490",
+        src: "assets/hero/zed.png",
+        style: "Blueprint • Teknis / Senjata",
+        desc: "Gaya eksentrik dengan jangka, penggaris tajam, dan teleportasi."
+      },
+      {
+        name: "MASTER SUMI", slug: "sumi", letter: "M", color: "#44403c",
+        src: "assets/hero/sumi.png",
+        style: "Calligrapher • Counter / Parry",
+        desc: "Ahli menghindar dengan drunken stance dan percikan tinta balik."
+      }
+    ];
+
+    const shopCatalog = [
+      { id: "skin_default", slot: "skin", name: "Tinta Standar", desc: "Gaya garis klasik hitam tajam.", currency: "inkDrops", price: 0 },
+      { id: "skin_neon_pen", slot: "skin", name: "Pulpen Gel Neon", desc: "Aura cahaya biru cyan saat bertarung.", currency: "inkDrops", price: 800 },
+      { id: "skin_gold_brush", slot: "skin", name: "Kuas Emas Kaligrafi", desc: "Aura emas elegan di sekeliling petarung.", currency: "inkDrops", price: 1500 },
+      { id: "hitspark_default", slot: "hitspark", name: "Percikan Tinta", desc: "Efek benturan dasar.", currency: "inkDrops", price: 0 },
+      { id: "hitspark_paper_tear", slot: "hitspark", name: "Sobekan Kertas", desc: "Efek counter-hit ala komik di arena.", currency: "inkDrops", price: 500 },
+      { id: "acc_fire_band", slot: "accessory", name: "Ikat Kepala Api", desc: "Percikan api kecil saat bergerak.", currency: "sketchTokens", price: 60 }
+    ];
+
+    const storyChapters = [
+      "Bab 1 — Sari di Gerbang",
+      "Bab 2 — Brutus di Jembatan",
+      "Bab 3 — Zed di Papan Tulis",
+      "Bab 4 — Sumi di Atap",
+      "Bab 5 — The Cursor",
+      "Bab 6 — Mumi, Bos Terakhir"
+    ];
+    const storyBrief = [
+      "Lawan SARI yang menjaga gerbang kastil.",
+      "Lawan BRUTUS yang memblokir jembatan.",
+      "Lawan ZED, sisa pasukan tinta hijau.",
+      "Lawan SUMI yang dikendalikan mumi.",
+      "Lawan THE CURSOR, pion di bawah kendali mumi.",
+      "Lawan MUMI, bos terakhir."
+    ];
+
+    const DEFAULT_SAVE = {
+      profile: {
+        name: "KURO_01", level: 24, rp: 1240,
+        inkDrops: 3200, sketchTokens: 150,
+        regionIndex: 0, clan: "No Clan",
+        wins: 18, matches: 27
+      },
+      selectedMode: "RANKED",
+      fightSubmenuOpen: true,
+      fighterIndex: 0,
+      roomName: "ROOM #012",
+      p3Joined: false,
+      storyChapterIndex: 0,
+      trainingStage: "Forest Temple",
+      onlineMap: "RANDOM",
+      eventRegistered: false,
+      lastDailyClaimDate: "",
+      notifications: [
+        { id: 1, text: "SARI_SILAT mengirim undangan duel ranked.", read: false },
+        { id: 2, text: "Hadiah login harian 150 Ink Drops siap diklaim.", read: false }
+      ],
+      shop: {
+        owned: ["skin_default", "hitspark_default"],
+        equippedSkin: "skin_default",
+        equippedHitspark: "hitspark_default",
+        equippedAccessory: null
+      },
+      chat: [
+        { sender: "User_404", text: "gg nice combo!", isSystem: false },
+        { sender: "Sari_Silat", text: "Gas ranked?", isSystem: false },
+        { sender: "", text: "Matchmaking queue terbuka.", isSystem: true }
+      ],
+      settings: {
+        sfxEnabled: true, volume: 75,
+        rollbackFrames: 2, debugGrid: false
+      }
+    };
+
+    const runtime = {
+      searching: false, searchSeconds: 0, searchTimer: null,
+      audioCtx: null, resetArmed: false, resetArmTimer: null
+    };
+
+    const lobbySpriteCache = {};
+
+    function drawIdleSafe(ctx, img, col, row, x, y, drawW, drawH) {
+      if (typeof drawGridSprite === "function") {
+        drawGridSprite(ctx, img, col, row, x, y, drawW, drawH, false);
+        return;
+      }
+      const w = img.naturalWidth || img.width || 0;
+      const h = img.naturalHeight || img.height || 0;
+      if (!w || !h) return;
+      ctx.drawImage(img, col * (w / 4), row * (h / 2), w / 4, h / 2, x - drawW / 2, y - drawH, drawW, drawH);
+    }
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    }
+
+    function loadSave() {
+      const fallback = cloneDefault();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return fallback;
+        return {
+          ...fallback,
+          ...parsed,
+          profile: { ...fallback.profile, ...(parsed.profile || {}) },
+          shop: {
+            ...fallback.shop,
+            ...(parsed.shop || {}),
+            owned: Array.isArray(parsed.shop?.owned) ? parsed.shop.owned : fallback.shop.owned
+          },
+          settings: { ...fallback.settings, ...(parsed.settings || {}) },
+          chat: Array.isArray(parsed.chat) ? parsed.chat.slice(-50) : fallback.chat,
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : fallback.notifications
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let save = loadSave();
+
+    function persistSave() {
+      pushCloudSave();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+        return true;
+      } catch (_) {
+        showToast("Gagal menyimpan ke localStorage.");
+        return false;
+      }
+    }
+
+    function resetAllSave() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      save = cloneDefault();
+      persistSave();
+      if ($("btn-map")) {
+      $("btn-map").addEventListener("click", () => {
+        playClick(520);
+        openMapPickerModal();
+      });
+    }
+
+    let lobbyFsTried = false;
+    function tryLobbyFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen({ navigationUI: "hide" }).then(() => {
+            screen.orientation?.lock?.("landscape").catch(() => {});
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    window.addEventListener("pointerdown", () => {
+      if (!lobbyFsTried) {
+        lobbyFsTried = true;
+        tryLobbyFullscreen();
+      }
+    }, { once: true });
+
+    renderAll();
+      showToast("Data direset ke pengaturan awal.");
+    }
+
+    const ARENA_LIST = [
+      { id: "RANDOM", name: "Acak (Random)", desc: "Pilih acak dari 8 arena baru setiap match", img: "" },
+      { id: "Forest Temple", name: "Forest Temple", desc: "Reruntuhan kuil hutan berkabut & kunang-kunang", img: "assets/arena/arena_forest.jpg" },
+      { id: "Lava Core", name: "Lava Core", desc: "Gua magma basalt & bara api", img: "assets/arena/arena_lava.jpg" },
+      { id: "Cyber City", name: "Cyber City", desc: "Jembatan futuristik neon malam hari", img: "assets/arena/arena_cyber.jpg" },
+      { id: "Sky Ruins", name: "Sky Ruins", desc: "Kastil marmer melayang di atas awan", img: "assets/arena/arena_sky.jpg" },
+      { id: "Frozen Citadel", name: "Frozen Citadel", desc: "Benteng es & aurora borealis", img: "assets/arena/arena_frozen.jpg" },
+      { id: "Desert Canyon", name: "Desert Canyon", desc: "Kuil gurun pasir saat senja", img: "assets/arena/arena_desert.jpg" },
+      { id: "Shadow Crypt", name: "Shadow Crypt", desc: "Pemakaman gotik bulan purnama", img: "assets/arena/arena_crypt.jpg" },
+      { id: "Crimson Moon Shrine", name: "Crimson Moon Shrine", desc: "Kuil bambu di bawah bulan merah", img: "assets/arena/arena_shrine.jpg" },
+      { id: "Buku Catatan Sekolah", name: "Buku Catatan Sekolah", desc: "Stage klasik kertas bergaris", img: "" },
+      { id: "Papan Tulis Hijau", name: "Papan Tulis Hijau", desc: "Debu kapur & nuansa sekolah", img: "" },
+      { id: "Meja Gambar Arsitek", name: "Meja Gambar Arsitek", desc: "Blueprint + dinding penggaris besi", img: "" },
+      { id: "Kanvas Putih Abadi", name: "Kanvas Putih Abadi", desc: "Stage polos + rekam jejak tinta", img: "" }
+    ];
+
+    function mapLabel(id) {
+      if (!id || id === "RANDOM") return "ACAK";
+      return id.length > 14 ? id.slice(0, 12) + ".." : id.toUpperCase();
+    }
+
+    function openMapPickerModal(onPicked) {
+      const current = save.onlineMap || "RANDOM";
+      openModal("Pilih Arena Pertarungan", `
+        <p style="margin-bottom:0.5cqw;">Pilih arena tertentu atau biarkan <strong>Acak (Random)</strong> untuk rotasi 8 arena baru di mode Online, Ranked, Quick Match &amp; Tournament.</p>
+        <div class="modal-grid">
+          ${ARENA_LIST.map((ar) => {
+            const active = current === ar.id;
+            return `
+              <div class="modal-item ${active ? "equipped" : ""}">
+                <strong>${escapeHtml(ar.name)}</strong>
+                <span>${escapeHtml(ar.desc)}</span>
+                <button type="button" class="act-btn ${active ? "green" : "gold"}" data-pick-map="${escapeHtml(ar.id)}">
+                  ${active ? "DIPILIH" : "PILIH ARENA"}
+                </button>
+              </div>`;
+          }).join("")}
+        </div>
+      `);
+      $("modal-body").querySelectorAll("[data-pick-map]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          save.onlineMap = btn.dataset.pickMap;
+          persistSave();
+          renderTopBar();
+          showToast(save.onlineMap === "RANDOM" ? "Arena disetel: Acak (8 Arena Baru)" : `Arena dipilih: ${save.onlineMap}`);
+          if (typeof onPicked === "function") onPicked(save.onlineMap);
+          else closeModal();
+        });
+      });
+    }
+
+    function launchArena(mode, stageName = "") {
+      persistSave();
+      const f = fighters[save.fighterIndex] || fighters[0];
+      const q = new URLSearchParams({
+        mode: mode,
+        p1: f.slug,
+        stage: stageName || save.onlineMap || "RANDOM"
+      });
+      window.location.href = `arena.html?${q.toString()}`;
+    }
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    function formatNum(num) { return Number(num).toLocaleString("en-US"); }
+
+    function todayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function rankFromRp(rp) {
+      if (rp >= 4700) return "MYTHIC BRUSH";
+      if (rp >= 3000) return "INK MASTER";
+      if (rp >= 2500) return "IRON INK [I]";
+      if (rp >= 2000) return "IRON INK [II]";
+      if (rp >= 1500) return "IRON INK [III]";
+      if (rp >= 1000) return "IRON INK [IV]";
+      return "BRASS INK";
+    }
+
+    function getItemById(id) { return shopCatalog.find((it) => it.id === id) || null; }
+
+    function playClick(freq = 520, duration = 0.045) {
+      if (!save.settings.sfxEnabled) return;
+      try {
+        if (!runtime.audioCtx) runtime.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = runtime.audioCtx;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08 * (save.settings.volume / 100), ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function setActiveMenu(btnId) {
+      document.querySelectorAll(".menu-strip, .fight-header").forEach((el) => el.classList.remove("active"));
+      const target = $(btnId);
+      if (target) target.classList.add("active");
+    }
+
+    function openModal(title, htmlContent) {
+      document.querySelector("#modal-backdrop .modal-card")?.classList.remove("full-pick");
+      $("modal-title").textContent = title;
+      $("modal-body").innerHTML = htmlContent;
+      $("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      $("modal-backdrop").classList.remove("open");
+      runtime.resetArmed = false;
+      clearTimeout(runtime.resetArmTimer);
+      playClick(340);
+    }
+
+    function addChatMessage(sender, text, isSystem = false) {
+      save.chat.push({ sender, text, isSystem });
+      if (save.chat.length > 50) save.chat = save.chat.slice(-50);
+      persistSave();
+      renderChat();
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    }
+
+    function renderTopBar() {
+      const p = save.profile;
+      $("top-name").textContent = `PLAYER: ${p.name}`;
+      $("top-level").textContent = `LEVEL ${p.level} • ${p.wins}W/${p.matches}M`;
+      $("top-rank").textContent = `RANK: ${rankFromRp(p.rp)}`;
+      $("top-rp").textContent = `${formatNum(p.rp)} RP`;
+      $("top-ink").textContent = `${formatNum(p.inkDrops)} INK`;
+      $("top-tokens").textContent = `${formatNum(p.sketchTokens)} TOKENS`;
+      $("btn-region").textContent = regions[p.regionIndex] || regions[0];
+      if ($("btn-map")) $("btn-map").textContent = `MAP: ${mapLabel(save.onlineMap)}`;
+
+      const unread = save.notifications.filter((n) => !n.read).length;
+      const dailyAvailable = save.lastDailyClaimDate !== todayString() ? 1 : 0;
+      $("notif-count").textContent = unread + dailyAvailable;
+
+      $("stage").classList.toggle("debug", Boolean(save.settings.debugGrid));
+      $("btn-debug").classList.toggle("on", Boolean(save.settings.debugGrid));
+    }
+
+    function renderMode() {
+      $("fight-submenu").classList.toggle("collapsed", !save.fightSubmenuOpen);
+      document.querySelectorAll(".sub-btn").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.mode === save.selectedMode);
+      });
+      if (!runtime.searching) {
+        $("find-match-sub").textContent = `MODE: ${save.selectedMode} • READY`;
+      }
+    }
+
+    // Potong frame Idle saja ke canvas kecil agar HP tidak berat
+    function drawLobbyPreview(f) {
+      const wrap = $("fighter-sprite-wrap");
+      let cv = $("lobby-char-cv");
+      if (!cv) {
+        wrap.innerHTML = `<canvas id="lobby-char-cv" width="240" height="270"></canvas>`;
+        cv = $("lobby-char-cv");
+      }
+      const g = cv.getContext("2d");
+      g.clearRect(0, 0, cv.width, cv.height);
+
+      const cached = lobbySpriteCache[f.slug];
+      if (cached === "ERROR") {
+        wrap.innerHTML = `<div class="fighter-fallback-dot" style="background:${f.color};">${f.letter}</div>`;
+        return;
+      }
+
+      if (cached && cached.ready) {
+        drawIdleSafe(g, cached.img, 0, 0, cv.width / 2, cv.height - 10, 230, 256);
+        return;
+      }
+
+      if (!cached) {
+        const entry = { img: new Image(), ready: false };
+        lobbySpriteCache[f.slug] = entry;
+        entry.img.onload = () => {
+          // Simpan 1 frame idle kecil agar hemat RAM di HP
+          const iw = entry.img.naturalWidth;
+          const ih = entry.img.naturalHeight;
+          const mini = document.createElement("canvas");
+          mini.width = 240;
+          mini.height = 270;
+          mini.getContext("2d").drawImage(entry.img, 0, 0, iw / 4, ih / 2, 0, 0, 240, 270);
+          entry.thumb = mini;
+          entry.ready = true;
+          const current = fighters[save.fighterIndex] || fighters[0];
+          if (current.slug === f.slug) renderFighter();
+        };
+        entry.img.onerror = () => {
+          lobbySpriteCache[f.slug] = "ERROR";
+          const current = fighters[save.fighterIndex] || fighters[0];
+          if (current.slug === f.slug) renderFighter();
+        };
+        entry.img.src = f.src;
+      }
+
+      if (lobbySpriteCache[f.slug] && lobbySpriteCache[f.slug].thumb) {
+        g.drawImage(lobbySpriteCache[f.slug].thumb, 4, 3, 232, 261);
+      }
+    }
+
+    function playVoice(key, kind) {
+      try {
+        const a = new Audio(`audio/${key}_${kind}.wav`);
+        a.volume = 0.9;
+        a.play().catch(() => {}); // kalau file belum ada, lewati saja
+      } catch (_) {}
+    }
+
+    function renderFighter() {
+      if (!isHeroUnlocked(fighters[save.fighterIndex])) save.fighterIndex = 0;
+      const f = fighters[save.fighterIndex] || fighters[0];
+      if (!window.__lobbyVoiced) { window.__lobbyVoiced = true; playVoice(f.slug, "lobby"); }
+      else playVoice(f.slug, "select");
+      $("fighter-name").textContent = f.name;
+      $("fighter-style").textContent = f.style;
+      $("fighter-desc").textContent = f.desc;
+
+      const skin = getItemById(save.shop.equippedSkin);
+      const spark = getItemById(save.shop.equippedHitspark);
+      const acc = getItemById(save.shop.equippedAccessory);
+      const badges = [];
+      if (skin) badges.push(`Skin: ${skin.name}`);
+      if (spark) badges.push(`Spark: ${spark.name}`);
+      if (acc) badges.push(acc.name);
+      $("fighter-loadout").innerHTML = badges.map((b) => `<span class="badge-mini">${escapeHtml(b)}</span>`).join("");
+
+      const cached = lobbySpriteCache[f.slug];
+      if (cached && cached.thumb) {
+        const wrap = $("fighter-sprite-wrap");
+        let cv = $("lobby-char-cv");
+        if (!cv) {
+          wrap.innerHTML = `<canvas id="lobby-char-cv" width="240" height="270"></canvas>`;
+          cv = $("lobby-char-cv");
+        }
+        const g = cv.getContext("2d");
+        g.clearRect(0, 0, cv.width, cv.height);
+        g.drawImage(cached.thumb, 4, 3, 232, 261);
+      } else {
+        drawLobbyPreview(f);
+      }
+    }
+
+    function renderPartyAndEvent() {
+      $("party-header").textContent = `PARTY / ${save.roomName}`;
+      $("p1-label").textContent = `${save.profile.name} (HOST)`;
+      $("p2-label").textContent = window.__partnerName || "[+] UNDANG TEMAN";
+      $("p3-label").textContent = "— (maks. 2 orang)";
+      const ev = $("event-status");
+      if (save.eventRegistered) {
+        ev.innerHTML = `<span class="event-pill">TERDAFTAR</span> 2d 04h tersisa`;
+      } else {
+        ev.textContent = "2d 04h tersisa • Klik untuk detail";
+      }
+    }
+
+    function renderChat() {
+      const box = $("chat-messages");
+      box.innerHTML = "";
+      save.chat.forEach((msg) => {
+        const div = document.createElement("div");
+        if (msg.isSystem) {
+          div.className = "sys";
+          div.textContent = `Sys: ${msg.text}`;
+        } else {
+          div.innerHTML = `<span class="user">${escapeHtml(msg.sender)}:</span> ${escapeHtml(msg.text)}`;
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAll() {
+      renderTopBar();
+      renderMode();
+      renderFighter();
+      renderPartyAndEvent();
+      renderChat();
+    }
+
+    function stopMatchmaking(msg) {
+      clearInterval(runtime.searchTimer);
+      runtime.searching = false;
+      runtime.searchSeconds = 0;
+      $("btn-find-match").classList.remove("searching");
+      $("find-match-title").textContent = "FIND MATCH";
+      $("find-match-sub").textContent = `MODE: ${save.selectedMode} • READY`;
+      if (msg) showToast(msg);
+    }
+
+    $("btn-fight").addEventListener("click", () => {
+      playClick(620);
+      setActiveMenu("btn-fight");
+      save.fightSubmenuOpen = !save.fightSubmenuOpen;
+      persistSave();
+      renderMode();
+      showToast(`Fight / Matchmaking — Mode aktif: ${save.selectedMode}`);
+    });
+
+    document.querySelectorAll(".sub-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playClick(660);
+        save.selectedMode = btn.dataset.mode;
+        persistSave();
+        renderMode();
+        setActiveMenu("btn-fight");
+        showToast(`Mode dipilih: ${save.selectedMode}`);
+      });
+    });
+
+    $("btn-online").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-online");
+      const rooms = [
+        { name: "Dojo Jakarta #104", info: "Pemain: 6/8 • Ping: 14ms • Mode: FT2" },
+        { name: "Chalkboard Casual #209", info: "Pemain: 3/8 • Ping: 22ms • Bebas Rank" },
+        { name: "Pro Ink Scrim #012", info: "Pemain: 7/8 • Ping: 19ms • Iron Ink+" },
+        { name: "ROOM BARU #992", info: "Buat room baru + aturan custom stage" }
+      ];
+      openModal("Online Lobbies", `
+        <p>Room aktif saat ini: <strong>${escapeHtml(save.roomName)}</strong></p>
+        <div class="modal-grid">
+          ${rooms.map((r) => {
+            const active = save.roomName === r.name;
+            return `
+              <div class="modal-item ${active ? "equipped" : ""}">
+                <strong>${escapeHtml(r.name)}</strong>
+                <span>${escapeHtml(r.info)}</span>
+                <button type="button" class="act-btn ${active ? "green" : "gold"}" data-room="${escapeHtml(r.name)}">
+                  ${active ? "AKTIF" : "GABUNG"}
+                </button>
+              </div>`;
+          }).join("")}
+        </div>
+      `);
+      $("modal-body").querySelectorAll("[data-room]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          save.roomName = btn.dataset.room;
+          persistSave();
+          renderPartyAndEvent();
+          addChatMessage("", `Kamu terhubung ke ${save.roomName}.`, true);
+          playClick(740);
+          showToast(`Masuk ke ${save.roomName}`);
+          closeModal();
+        });
+      });
+    });
+
+    $("btn-story").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-story");
+      const chName = storyChapters[save.storyChapterIndex] || storyChapters[0];
+      const f = fighters[save.fighterIndex];
+      openModal("Story & Arcade", `
+        <div class="modal-grid">
+          <div class="modal-item">
+            <strong>Story: Selamatkan SUTAT</strong>
+            <span>Progres: <strong>${escapeHtml(chName)}</strong> (${save.storyChapterIndex + 1}/${storyChapters.length})</span>
+            <span>${escapeHtml(storyBrief[save.storyChapterIndex] || "")}</span>
+            ${save.storyCleared ? "<span>Cerita sudah tamat. Main lagi untuk mengulang.</span>" : ""}
+            <button type="button" class="act-btn gold" id="btn-story-play">MAIN BAB (+120 INK)</button>
+          </div>
+          <div class="modal-item">
+            <strong>Arcade Ladder</strong>
+            <span>Lawan bergantian + Boss: The Cursor</span>
+            <button type="button" class="act-btn gold" id="btn-arcade-play">MULAI (${escapeHtml(f.name)})</button>
+          </div>
+        </div>
+      `);
+      $("btn-story-play").addEventListener("click", () => {
+        // progres lama dari versi sebelumnya dimulai ulang dari bab 1
+        if (!save.storyV2) { save.storyChapterIndex = 0; save.storyV2 = true; persistSave(); }
+        launchArena("STORY");
+      });
+      $("btn-arcade-play").addEventListener("click", () => launchArena("ARCADE"));
+    });
+
+    $("btn-training").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-training");
+      const stages = ARENA_LIST.filter((ar) => ar.id !== "RANDOM").map((ar) => ({ name: ar.id, desc: ar.desc }));
+      openModal("Training Room — Sketch Lab", `
+        <p>Frame data di bawah karakter:
+          <strong style="color:#1d4ed8;">Biru (Startup)</strong> •
+          <strong style="color:#dc2626;">Merah (Active)</strong> •
+          <strong style="color:#ca8a04;">Kuning (Recovery)</strong>
+        </p>
+        <div class="modal-grid">
+          ${stages.map((st) => {
+            const active = save.trainingStage === st.name;
+            return `
+              <div class="modal-item ${active ? "equipped" : ""}">
+                <strong>${escapeHtml(st.name)}</strong>
+                <span>${escapeHtml(st.desc)}</span>
+                <button type="button" class="act-btn ${active ? "green" : "gold"}" data-stage="${escapeHtml(st.name)}">
+                  MASUK LATIHAN
+                </button>
+              </div>`;
+          }).join("")}
+        </div>
+      `);
+      $("modal-body").querySelectorAll("[data-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          save.trainingStage = btn.dataset.stage;
+          persistSave();
+          launchArena("TRAINING", save.trainingStage);
+        });
+      });
+    });
+
+    function renderShopModal() {
+      const p = save.profile;
+      openModal("Customize / Ink Shop", `
+        <p>Saldo: <strong>${formatNum(p.inkDrops)} Ink Drops</strong> • <strong>${formatNum(p.sketchTokens)} Sketch Tokens</strong></p>
+        <div class="modal-grid">
+          ${shopCatalog.map((item) => {
+            const owned = save.shop.owned.includes(item.id);
+            const equipped =
+              (item.slot === "skin" && save.shop.equippedSkin === item.id) ||
+              (item.slot === "hitspark" && save.shop.equippedHitspark === item.id) ||
+              (item.slot === "accessory" && save.shop.equippedAccessory === item.id);
+            const curLabel = item.currency === "sketchTokens" ? "Tokens" : "Ink";
+            const btnText = equipped ? "DIPAKAI" : owned ? "PAKAI" : `BELI (${formatNum(item.price)} ${curLabel})`;
+            return `
+              <div class="modal-item ${equipped ? "equipped" : ""}">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span>${escapeHtml(item.desc)}</span>
+                <button type="button" class="act-btn ${equipped ? "green" : "gold"}" data-shop-id="${item.id}" ${equipped ? "disabled" : ""}>
+                  ${btnText}
+                </button>
+              </div>`;
+          }).join("")}
+        </div>
+      `);
+      $("modal-body").querySelectorAll("[data-shop-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = getItemById(btn.dataset.shopId);
+          if (!item) return;
+          if (!save.shop.owned.includes(item.id)) {
+            if (save.profile[item.currency] < item.price) {
+              playClick(260);
+              showToast(`Saldo ${item.currency === "sketchTokens" ? "Sketch Tokens" : "Ink Drops"} tidak cukup!`);
+              return;
+            }
+            save.profile[item.currency] -= item.price;
+            save.shop.owned.push(item.id);
+            showToast(`${item.name} dibeli & dipasang!`);
+            addChatMessage("", `Membeli ${item.name}.`, true);
+          } else {
+            showToast(`${item.name} dipasang.`);
+          }
+          if (item.slot === "skin") save.shop.equippedSkin = item.id;
+          if (item.slot === "hitspark") save.shop.equippedHitspark = item.id;
+          if (item.slot === "accessory") save.shop.equippedAccessory = item.id;
+          persistSave();
+          renderTopBar();
+          renderFighter();
+          playClick(740);
+          renderShopModal();
+        });
+      });
+    }
+
+    $("btn-customize").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-customize");
+      renderCharacterModal();
+    });
+
+    fighters.push({
+      name: "THE CURSOR", slug: "cursor", letter: "C", color: "#09090b",
+      src: "assets/hero/cursor.png", style: "Ink Shadow • Eraser Style",
+      desc: "Petarung misterius bergaya tinta hitam dengan serangan balik cepat."
+    });
+
+    fighters.push({
+      name: "SUTAT", slug: "sutat", letter: "T", color: "#1f3a5f",
+      src: "assets/sutat/sutat.png", style: "Scythe Ink • Hidden Hero",
+      desc: "Hero khusus admin. ULT: tekan SPASI (PC) atau tombol ULT (HP) sekali per ronde untuk damage lebih besar.",
+      adminOnly: true
+    });
+
+    // ===== JADWAL TURNAMEN (ubah jam sesuai jadwalmu, format: YYYY-MM-DDTHH:MM) =====
+    const TOURNAMENT_SCHEDULE = [
+      { round: 1, start: "2026-12-19T19:00", end: "2026-12-19T19:30", label: "Babak 1 (8 besar)" },
+      { round: 2, start: "2026-12-20T19:00", end: "2026-12-20T19:30", label: "Semifinal" },
+      { round: 3, start: "2026-12-21T19:00", end: "2026-12-21T19:30", label: "Final" }
+    ];
+    function tournamentInfoHtml() {
+      const t = save.tournament || { round: 1, out: false };
+      const jadwal = TOURNAMENT_SCHEDULE.map((x) =>
+        `<li><b>${escapeHtml(x.label)}</b>: ${escapeHtml(x.start.replace("T", " "))} – ${escapeHtml(x.end.slice(11))}</li>`).join("");
+      return `
+        <p><b>Syarat:</b> harus bertanding saat jadwal babak berlangsung. Kalau terlambat atau tidak bertanding, kamu didiskualifikasi.</p>
+        <p><b>Aturan:</b> lawan dipilih acak dari bot. Kalah satu pertandingan = tersingkir.</p>
+        <p><b>Hadiah:</b> menang per babak +150 Ink, juara +500 Ink (total +650 Ink). Kalah +30 Ink.</p>
+        <p><b>Jadwal:</b></p><ul>${jadwal}</ul>
+        <p><b>Status kamu:</b> ${t.out ? "tersingkir" : `babak ${t.round || 1}`}</p>`;
+    }
+    function tryTournamentMatch() {
+      const t = save.tournament || (save.tournament = { round: 1, out: false });
+      if (t.out) { showToast("Kamu sudah tersingkir dari turnamen."); return false; }
+      const slot = TOURNAMENT_SCHEDULE[(t.round || 1) - 1];
+      if (!slot) { showToast("Turnamen sudah selesai."); return false; }
+      const now = Date.now();
+      if (now < new Date(slot.start).getTime()) {
+        showToast(`Belum waktunya. ${slot.label}: ${slot.start.replace("T", " ")}`);
+        return false;
+      }
+      if (now > new Date(slot.end).getTime()) {
+        t.out = true; persistSave();
+        showToast("DISKUALIFIKASI: tidak bertanding sesuai jadwal.");
+        return false;
+      }
+      return true;
+    }
+
+    // hero gratis dan harga hero yang bisa dibeli pakai Ink
+    const FREE_HEROES = ["kuro", "sari"];
+    const HERO_PRICE = { brutus: 800, zed: 1000, sumi: 1200, cursor: 1500 };
+    function isHeroUnlocked(f) {
+      if (!f) return false;
+      if (f.adminOnly) return isAdminUser();
+      if (FREE_HEROES.includes(f.slug)) return true;
+      return !!(save.unlockedHeroes && save.unlockedHeroes[f.slug]);
+    }
+
+    const FIGHTER_MOVES = [
+      ["J", "LP", "Jab cepat, pembuka combo"],
+      ["K", "RP", "Pukulan berat"],
+      ["L", "LK", "Tendangan launch, mengangkat lawan"],
+      [";", "RK", "Tendangan rendah"],
+      ["E", "OVERDRIVE", "Hanya saat HP ≤ 35%"],
+      ["Q", "WET INK", "Butuh meter ≥ 40%"]
+    ];
+
+    function renderCharacterModal() {
+      const cards = fighters.map((f, i) => {
+        if (f.adminOnly && !isAdminUser()) return "";
+        const selected = i === save.fighterIndex;
+        return `
+          <div class="char-card ${selected ? "selected" : ""}">
+            <div class="char-badge" style="background:${f.color}">${escapeHtml(f.letter)}</div>
+            <h3>${escapeHtml(f.name)}</h3>
+            <div class="char-style">${escapeHtml(f.style || "")}</div>
+            <p class="char-desc">${escapeHtml(f.desc || "")}</p>
+            <ul class="char-skills">
+              ${FIGHTER_MOVES.map(([k, n, d]) => `<li><b>${k}</b> ${n}: ${escapeHtml(d)}</li>`).join("")}
+            </ul>
+            ${isHeroUnlocked(f)
+              ? `<button type="button" class="act-btn ${selected ? "" : "gold"}" data-pick="${i}" ${selected ? "disabled" : ""}>${selected ? "DIPILIH" : "PILIH"}</button>`
+              : `<button type="button" class="act-btn gold" data-buy="${i}">BELI · ${HERO_PRICE[f.slug] || 0} INK</button>`}
+          </div>`;
+      }).join("");
+
+      openModal("Pilih Petarung", `
+        <div class="char-grid">${cards}</div>
+        <div style="margin-top:14px;text-align:center">
+          <button type="button" class="act-btn" id="open-shop">Buka Toko Ink</button>
+        </div>
+      `);
+
+      document.querySelector("#modal-backdrop .modal-card")?.classList.add("full-pick");
+      document.querySelectorAll("[data-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playClick();
+          save.fighterIndex = Number(btn.dataset.pick);
+          persistSave();
+          renderFighter();
+          closeModal();
+          showToast(`Karakter: ${fighters[save.fighterIndex].name}`);
+        });
+      });
+      document.querySelectorAll("[data-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const f = fighters[Number(btn.dataset.buy)];
+          const price = HERO_PRICE[f.slug] || 0;
+          const ink = (save.profile && save.profile.inkDrops) || 0;
+          if (ink < price) { showToast(`Ink kurang. Butuh ${price} Ink.`); return; }
+          save.profile.inkDrops = ink - price;
+          save.unlockedHeroes = { ...(save.unlockedHeroes || {}), [f.slug]: true };
+          persistSave();
+          playClick();
+          showToast(`${f.name} berhasil dibeli!`);
+          renderCharacterModal();
+        });
+      });
+      $("open-shop").addEventListener("click", () => renderShopModal());
+    }
+
+    const charStyle = document.createElement("style");
+    charStyle.textContent = `
+      .char-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:12px; }
+      .char-card { border:3px solid #181614; background:#fbf6e8; padding:12px; box-shadow:4px 4px 0 #181614; }
+      .char-card.selected { border-color:#f5c542; }
+      .char-badge { width:44px; height:44px; color:#f7f1e3; font:900 22px/44px Arial Black, sans-serif; text-align:center; border:2px solid #181614; }
+      .char-card h3 { margin:8px 0 2px; font-size:18px; }
+      .char-style { font-size:12px; opacity:.75; }
+      .char-desc { font-size:13px; margin:6px 0; }
+      .char-skills { font-size:12px; padding-left:16px; margin:6px 0 10px; }
+      .char-card button { width:100%; }
+      .modal-card.full-pick { width: 96% !important; max-width: none !important; height: 92% !important; max-height: 92% !important; }
+      .modal-card.full-pick .char-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    `;
+    document.head.appendChild(charStyle);
+
+    function renderLeaderboardModal() {
+      const p = save.profile;
+      const rows = [
+        { name: "InkGod_ID", clan: "Nib Society", rp: 4820, me: false },
+        { name: "SilatSari", clan: "Red Stroke", rp: 4510, me: false },
+        { name: "PaperTear99", clan: "Graph Crew", rp: 4390, me: false },
+        { name: "GraphMaster", clan: "Blueprint", rp: 2150, me: false },
+        { name: p.name, clan: p.clan || "No Clan", rp: p.rp, me: true }
+      ].sort((a, b) => b.rp - a.rp);
+      openModal("Leaderboards & Clan", `
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Pemain</th><th>Clan</th><th>Rank</th><th>RP</th></tr></thead>
+          <tbody>
+            ${rows.map((r, idx) => `
+              <tr class="${r.me ? "me" : ""}">
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(r.name)}${r.me ? " (Kamu)" : ""}</td>
+                <td>${escapeHtml(r.clan)}</td>
+                <td>${rankFromRp(r.rp)}</td>
+                <td>${formatNum(r.rp)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="setting-row" style="margin-top:0.85cqw; border-bottom:none;">
+          <span>Nama Clan Kamu</span>
+          <form class="inline-form" id="clan-form">
+            <input type="text" id="clan-input" maxlength="20" value="${escapeHtml(p.clan || "")}" placeholder="No Clan" />
+            <button type="submit" class="act-btn gold">SIMPAN</button>
+          </form>
+        </div>
+      `);
+      $("clan-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        save.profile.clan = $("clan-input").value.trim() || "No Clan";
+        persistSave();
+        playClick(700);
+        showToast(`Clan disimpan: ${save.profile.clan}`);
+        renderLeaderboardModal();
+      });
+    }
+
+    $("btn-leaderboard").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-leaderboard");
+      renderLeaderboardModal();
+    });
+
+    const CONTROL_LABELS = [
+      ["left", "Gerak kiri"], ["right", "Gerak kanan"], ["jump", "Lompat"], ["crouch", "Tunduk"],
+      ["block", "Bertahan"], ["lp", "Jab (LP)"], ["rp", "Heavy (RP)"], ["lk", "Launch (LK)"],
+      ["rk", "Low (RK)"], ["ovr", "Overdrive"], ["wet", "Wet Ink"], ["ult", "ULT (SUTAT)"]
+    ];
+    const DEFAULT_KEY_LABEL = { left: "a", right: "d", jump: "w", crouch: "s", block: "h", lp: "j", rp: "k", lk: "l", rk: ";", ovr: "e", wet: "q", ult: " " };
+    function renderControlsSettings() {
+      const ctrl = save.controls || {};
+      const rows = CONTROL_LABELS.map(([act, label]) => {
+        const key = ctrl[act] || DEFAULT_KEY_LABEL[act];
+        const shown = key === " " ? "SPASI" : key.toUpperCase();
+        return `<tr><td>${escapeHtml(label)}</td><td><b>${escapeHtml(shown)}</b></td><td><button type="button" class="act-btn" data-rebind="${act}">UBAH</button></td></tr>`;
+      }).join("");
+      return `
+        <div class="setting-row" style="display:block">
+          <span>Kontrol Keyboard (PC)</span>
+          <table style="width:100%;font-size:14px;margin-top:8px">${rows}</table>
+          <button type="button" class="act-btn" data-reset-controls style="margin-top:8px">KEMBALIKAN BAWAAN</button>
+          <p class="muted" style="font-size:12px">Tekan UBAH, lalu tekan tombol baru di keyboard.</p>
+        </div>`;
+    }
+
+    document.addEventListener("click", (e) => {
+      const reset = e.target.closest("[data-reset-controls]");
+      if (reset) { save.controls = {}; persistSave(); renderSettingsModal(); return; }
+      const btn = e.target.closest("[data-rebind]");
+      if (!btn) return;
+      const act = btn.dataset.rebind;
+      showToast("Tekan tombol baru...");
+      const h = (ev) => {
+        ev.preventDefault();
+        save.controls = { ...(save.controls || {}), [act]: ev.key.toLowerCase() };
+        persistSave();
+        window.removeEventListener("keydown", h, true);
+        showToast("Tombol tersimpan");
+        renderSettingsModal();
+      };
+      window.addEventListener("keydown", h, true);
+    });
+
+    function renderComboGuide() {
+      const inputs = [
+        ["J / U", "LP (pukulan kiri, cepat, untuk membuka combo)"],
+        ["K / I", "RP (pukulan kanan, lebih berat)"],
+        ["L / O", "LK (tendangan kiri, bisa mengangkat lawan)"],
+        [": / P", "RK (tendangan rendah, menyerang bawah)"],
+        ["E", "OVERDRIVE (hanya saat HP ≤ 35%)"],
+        ["Q", "Wet Ink (butuh meter ≥ 40%)"]
+      ];
+      const tips = [
+        "Combo terhitung saat pukulanmu mengenai lawan dan terus berlanjut sebelum jeda ±1 detik.",
+        "Lawan yang sedang diserang tidak bisa menyerang balik sampai hitstun selesai.",
+        "Tekan W untuk melompat dan menghindari serangan rendah.",
+        "ULT (hanya SUTAT): tekan SPASI di PC atau tombol ULT di HP. Sekali per ronde, damage lebih besar.",
+        "Ink: didapat dari setiap pertandingan. Gunakan di Customize untuk membeli hero dan skin.",
+        "Mode Story: bantu SUTAT dengan mengalahkan SARI, BRUTUS, ZED, SUMI, THE CURSOR, lalu MUMI.",
+        "Jeda: tekan tombol || di atas arena untuk melanjutkan, kembali ke lobby, atau mengganti stage."
+      ];
+      const chars = fighters.map((f) => `
+        <div class="combo-char">
+          <strong>${escapeHtml(f.name)}</strong>
+          <span class="muted">${escapeHtml(f.style || "")}</span>
+          <p>${escapeHtml(f.desc || "")}</p>
+        </div>`).join("");
+      return `
+        <div class="setting-row" style="display:block">
+          <span>Panduan Combo</span>
+          <div class="combo-guide">
+            <p><strong>Tombol dasar:</strong></p>
+            <ul>${inputs.map(([k, v]) => `<li><b>${k}</b> = ${escapeHtml(v)}</li>`).join("")}</ul>
+            <p><strong>Tips:</strong></p>
+            <ul>${tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+            <p><strong>Karakter:</strong></p>
+            ${chars}
+          </div>
+        </div>`;
+    }
+
+    function renderSettingsModal() {
+      const storageBytes = (localStorage.getItem(STORAGE_KEY) || "").length;
+      openModal("Settings & Local Storage", `
+        ${renderControlsSettings()}
+        ${renderComboGuide()}
+        <div class="setting-row">
+          <span>Nama Pemain (Auto-Save)</span>
+          <form class="inline-form" id="name-form">
+            <input type="text" id="name-input" maxlength="16" value="${escapeHtml(save.profile.name)}" />
+            <button type="submit" class="act-btn gold">SIMPAN</button>
+          </form>
+        </div>
+        <div class="setting-row">
+          <span>Efek Suara Tombol (SFX)</span>
+          <input type="checkbox" id="opt-sfx" ${save.settings.sfxEnabled ? "checked" : ""} />
+        </div>
+        <div class="setting-row">
+          <span>Volume Master (<span id="opt-vol-val">${save.settings.volume}%</span>)</span>
+          <input type="range" id="opt-vol" min="0" max="100" value="${save.settings.volume}" />
+        </div>
+        <div class="setting-row">
+          <span>Rollback Netcode Input Delay</span>
+          <select id="opt-rollback">
+            <option value="1" ${save.settings.rollbackFrames === 1 ? "selected" : ""}>1 Frame (LAN)</option>
+            <option value="2" ${save.settings.rollbackFrames === 2 ? "selected" : ""}>2 Frame (Rekomendasi)</option>
+            <option value="3" ${save.settings.rollbackFrames === 3 ? "selected" : ""}>3 Frame (Stabil)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Garis Kalibrasi Posisi Tombol</span>
+          <button type="button" class="act-btn ${save.settings.debugGrid ? "green" : ""}" id="opt-debug">
+            ${save.settings.debugGrid ? "AKTIF" : "NONAKTIF"}
+          </button>
+        </div>
+        <div class="setting-row">
+          <span>Hapus Riwayat Chat Lobby</span>
+          <button type="button" class="act-btn" id="opt-clear-chat">BERSIHKAN CHAT</button>
+        </div>
+        <div class="setting-row" style="border-bottom:none;">
+          <span>Backup / Reset Local Storage</span>
+          <div class="inline-form">
+            <button type="button" class="act-btn gold" id="opt-export">EXPORT JSON</button>
+            <button type="button" class="act-btn danger" id="opt-reset">
+              ${runtime.resetArmed ? "YAKIN RESET? KLIK LAGI" : "RESET DATA"}
+            </button>
+          </div>
+        </div>
+        <div class="save-meta">
+          Key: <strong>${STORAGE_KEY}</strong> • Ukuran: <strong>${storageBytes} bytes</strong> • Tersimpan otomatis di browser.
+        </div>
+      `);
+      $("name-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nextName = $("name-input").value.trim().toUpperCase();
+        if (!nextName) return;
+        save.profile.name = nextName;
+        persistSave();
+        renderTopBar();
+        renderPartyAndEvent();
+        playClick(700);
+        showToast(`Nama diubah ke ${nextName}`);
+      });
+      $("opt-sfx").addEventListener("change", (e) => {
+        save.settings.sfxEnabled = e.target.checked;
+        persistSave();
+        showToast(save.settings.sfxEnabled ? "SFX Aktif" : "SFX Dimatikan");
+      });
+      $("opt-vol").addEventListener("input", (e) => {
+        save.settings.volume = Number(e.target.value);
+        $("opt-vol-val").textContent = `${save.settings.volume}%`;
+        persistSave();
+      });
+      $("opt-rollback").addEventListener("change", (e) => {
+        save.settings.rollbackFrames = Number(e.target.value);
+        persistSave();
+        showToast(`Input delay: ${save.settings.rollbackFrames} frame`);
+      });
+      $("opt-debug").addEventListener("click", () => {
+        save.settings.debugGrid = !save.settings.debugGrid;
+        persistSave();
+        renderTopBar();
+        renderSettingsModal();
+      });
+      $("opt-clear-chat").addEventListener("click", () => {
+        save.chat = [{ sender: "", text: "Riwayat chat dibersihkan.", isSystem: true }];
+        persistSave();
+        renderChat();
+        showToast("Chat dibersihkan.");
+      });
+      $("opt-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(save, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "stickfist_save.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Save diunduh sebagai stickfist_save.json");
+      });
+      $("opt-reset").addEventListener("click", () => {
+        if (!runtime.resetArmed) {
+          runtime.resetArmed = true;
+          renderSettingsModal();
+          clearTimeout(runtime.resetArmTimer);
+          runtime.resetArmTimer = setTimeout(() => {
+            runtime.resetArmed = false;
+            if ($("modal-backdrop").classList.contains("open") && $("opt-reset")) renderSettingsModal();
+          }, 4000);
+          return;
+        }
+        runtime.resetArmed = false;
+        clearTimeout(runtime.resetArmTimer);
+        resetAllSave();
+        closeModal();
+      });
+    }
+
+    $("btn-settings").addEventListener("click", () => {
+      playClick();
+      setActiveMenu("btn-settings");
+      renderSettingsModal();
+    });
+
+    function switchFighter(step) {
+      playClick(580);
+      save.fighterIndex = (save.fighterIndex + step + fighters.length) % fighters.length;
+      persistSave();
+      renderFighter();
+      showToast(`Karakter: ${fighters[save.fighterIndex].name}`);
+    }
+    $("btn-prev-fighter").addEventListener("click", () => switchFighter(-1));
+    $("btn-next-fighter").addEventListener("click", () => switchFighter(1));
+
+    $("party-p1").addEventListener("click", () => { playClick(); showToast(`${save.profile.name} adalah Host ${save.roomName}`); });
+    $("party-p2").addEventListener("click", () => {
+      playClick();
+      if (window.__partnerName) showToast(`${window.__partnerName} adalah partner party kamu.`);
+      else if (window.openFriends) window.openFriends();
+    });
+    $("party-p3").addEventListener("click", () => { playClick(700); showToast("Party maksimal 2 orang (kamu + 1 teman)."); });
+
+    $("btn-event").addEventListener("click", () => {
+      playClick();
+      openModal("Ink Masters Open", `
+        <p><strong>Hadiah Utama:</strong> Gelar <em>Golden Nib</em> + 10,000 Ink Drops.</p>
+        <p style="margin-top:0.5cqw;">Format: Double Elimination (FT2 / Final FT3). Sisa waktu: <strong>2 hari 04 jam</strong>.</p>
+        <div class="modal-grid">
+          <div class="modal-item ${save.eventRegistered ? "equipped" : ""}">
+            <strong>Status Pendaftaran</strong>
+            <span>${save.eventRegistered ? "Kamu sudah terdaftar sebagai peserta." : "Syarat minimal: Iron Ink [IV]"}</span>
+            <button type="button" class="act-btn ${save.eventRegistered ? "green" : "gold"}" id="btn-event-reg">
+              ${save.eventRegistered ? "MULAI TURNAMEN" : "DAFTAR SEKARANG"}
+            </button>
+          </div>
+        </div>
+      `);
+      $("btn-event-reg").addEventListener("click", () => {
+        if (!save.eventRegistered) {
+          save.eventRegistered = true;
+          persistSave();
+          renderPartyAndEvent();
+          addChatMessage("", `${save.profile.name} terdaftar di Ink Masters Open.`, true);
+          playClick(780);
+          showToast("Pendaftaran turnamen tersimpan!");
+          closeModal();
+        } else {
+          if (tryTournamentMatch()) launchArena("TOURNAMENT");
+        }
+      });
+    });
+
+    $("btn-region").addEventListener("click", () => {
+      playClick(600);
+      save.profile.regionIndex = (save.profile.regionIndex + 1) % regions.length;
+      persistSave();
+      renderTopBar();
+      showToast(`Region diubah: ${regions[save.profile.regionIndex]}`);
+    });
+
+    function renderNotifModal() {
+      const canClaim = save.lastDailyClaimDate !== todayString();
+      openModal("Notifikasi & Hadiah Harian", `
+        <div class="notif-item ${canClaim ? "unread" : ""}">
+          <span><strong>Hadiah Login Harian:</strong> +150 Ink Drops &amp; +10 Sketch Tokens</span>
+          <button type="button" class="act-btn ${canClaim ? "gold" : "green"}" id="btn-claim-daily" ${canClaim ? "" : "disabled"}>
+            ${canClaim ? "KLAIM" : "SUDAH DIKLAIM"}
+          </button>
+        </div>
+        ${save.notifications.map((n) => `
+          <div class="notif-item ${n.read ? "" : "unread"}">
+            <span>${escapeHtml(n.text)}</span>
+            ${n.read ? `<small>Dibaca</small>` : `<button type="button" class="act-btn" data-read-id="${n.id}">TANDAI</button>`}
+          </div>`).join("")}
+      `);
+      const dailyBtn = $("btn-claim-daily");
+      if (dailyBtn && canClaim) {
+        dailyBtn.addEventListener("click", () => {
+          save.lastDailyClaimDate = todayString();
+          save.profile.inkDrops += 150;
+          save.profile.sketchTokens += 10;
+          const n2 = save.notifications.find((x) => x.id === 2);
+          if (n2) n2.read = true;
+          persistSave();
+          renderTopBar();
+          addChatMessage("", "Hadiah harian diklaim (+150 Ink Drops, +10 Tokens).", true);
+          playClick(820);
+          showToast("+150 Ink Drops & +10 Tokens!");
+          renderNotifModal();
+        });
+      }
+      $("modal-body").querySelectorAll("[data-read-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = save.notifications.find((x) => x.id === Number(btn.dataset.readId));
+          if (target) target.read = true;
+          persistSave();
+          renderTopBar();
+          renderNotifModal();
+        });
+      });
+    }
+
+    $("btn-notif").addEventListener("click", () => { playClick(); renderNotifModal(); });
+
+    $("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      playClick(640);
+      addChatMessage(save.profile.name, text, false);
+      input.value = "";
+    });
+
+    $("btn-find-match").addEventListener("click", () => {
+      if (runtime.searching) {
+        playClick(300);
+        stopMatchmaking("Matchmaking dibatalkan.");
+        addChatMessage("", "Pencarian lawan dibatalkan.", true);
+        return;
+      }
+      playClick(780);
+      runtime.searching = true;
+      runtime.searchSeconds = 0;
+      $("btn-find-match").classList.add("searching");
+      $("find-match-title").textContent = "MENCARI...";
+      $("find-match-sub").textContent = `${save.selectedMode} • 00:00`;
+      addChatMessage("", `Mencari lawan ${save.selectedMode}...`, true);
+
+      runtime.searchTimer = setInterval(() => {
+        runtime.searchSeconds++;
+        $("find-match-sub").textContent = `${save.selectedMode} • ${formatTime(runtime.searchSeconds)}`;
+        if (runtime.searchSeconds >= 3) {
+          stopMatchmaking("Lawan ditemukan!");
+          const f = fighters[save.fighterIndex];
+          const enemy = fighters[(save.fighterIndex + 1) % fighters.length];
+          const chosenMapText = (!save.onlineMap || save.onlineMap === "RANDOM") ? "Acak (8 Arena Baru)" : save.onlineMap;
+          openModal("MATCH FOUND!", `
+            <p><strong>${escapeHtml(f.name)}</strong> vs <strong>${escapeHtml(enemy.name)}</strong> (Ping 21ms)</p>
+            <p style="margin-top:0.4cqw;">Mode: <strong>${escapeHtml(save.selectedMode)}</strong> • Arena: <strong id="mf-arena-label">${escapeHtml(chosenMapText)}</strong></p>
+            <div class="modal-grid">
+              <div class="modal-item">
+                <button type="button" class="act-btn gold" id="btn-accept-match">TERIMA &amp; BERTARUNG</button>
+              </div>
+              <div class="modal-item">
+                <button type="button" class="act-btn" id="btn-change-match-map">GANTI / ACAK MAP</button>
+              </div>
+              <div class="modal-item">
+                <button type="button" class="act-btn" id="btn-decline-match">TOLAK</button>
+              </div>
+            </div>
+          `);
+          $("btn-accept-match").addEventListener("click", () => launchArena(save.selectedMode, save.onlineMap || "RANDOM"));
+          $("btn-change-match-map").addEventListener("click", () => openMapPickerModal(() => {
+            const updatedText = (!save.onlineMap || save.onlineMap === "RANDOM") ? "Acak (8 Arena Baru)" : save.onlineMap;
+            openModal("MATCH FOUND!", `
+              <p><strong>${escapeHtml(f.name)}</strong> vs <strong>${escapeHtml(enemy.name)}</strong> (Ping 21ms)</p>
+              <p style="margin-top:0.4cqw;">Mode: <strong>${escapeHtml(save.selectedMode)}</strong> • Arena: <strong>${escapeHtml(updatedText)}</strong></p>
+              <div class="modal-grid">
+                <div class="modal-item">
+                  <button type="button" class="act-btn gold" id="btn-accept-match-2">TERIMA &amp; BERTARUNG</button>
+                </div>
+                <div class="modal-item">
+                  <button type="button" class="act-btn" id="btn-decline-match-2">TOLAK</button>
+                </div>
+              </div>
+            `);
+            $("btn-accept-match-2").addEventListener("click", () => launchArena(save.selectedMode, save.onlineMap || "RANDOM"));
+            $("btn-decline-match-2").addEventListener("click", () => closeModal());
+          }));
+          $("btn-decline-match").addEventListener("click", () => {
+            addChatMessage("", "Pertandingan ditolak.", true);
+            closeModal();
+          });
+        }
+      }, 1000);
+    });
+
+    $("hint-select").addEventListener("click", () => showToast("Tekan menu atau Find Match."));
+    $("hint-back").addEventListener("click", () => {
+      if ($("modal-backdrop").classList.contains("open")) closeModal();
+      else if (runtime.searching) stopMatchmaking("Matchmaking dibatalkan.");
+    });
+    $("hint-chat").addEventListener("click", () => $("chat-input").focus());
+    $("hint-party").addEventListener("click", () => $("party-p3").click());
+    $("hint-switch").addEventListener("click", () => switchFighter(1));
+
+    $("btn-debug").addEventListener("click", () => {
+      save.settings.debugGrid = !save.settings.debugGrid;
+      persistSave();
+      renderTopBar();
+      playClick(500);
+    });
+
+    $("modal-close").addEventListener("click", closeModal);
+    $("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("modal-backdrop")) closeModal();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key === "Escape") {
+        if ($("modal-backdrop").classList.contains("open")) closeModal();
+        else if (runtime.searching) stopMatchmaking("Matchmaking dibatalkan.");
+      } else if (e.key.toLowerCase() === "q") {
+        switchFighter(-1);
+      } else if (e.key.toLowerCase() === "e") {
+        switchFighter(1);
+      }
+    });
+
+    // Pastikan data segar saat kembali dari arena.html (Android bfcache)
+    window.addEventListener("pageshow", () => {
+      save = loadSave();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+<script>
+    (function () {
+      const o = document.createElement("div");
+      o.style.cssText = "position:fixed;inset:0;z-index:999;background:#f5efe0 url('loading_game.png') center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12vh;transition:opacity .5s;";
+      o.innerHTML = '<div style="width:40%;max-width:420px;height:16px;border:3px solid #181614;background:rgba(233,224,203,.92);overflow:hidden"><div id="lobby-load-fill" style="width:0%;height:100%;background:#181614;transition:width .3s ease"></div></div><div id="lobby-load-text" style="font:900 16px Arial,sans-serif;margin-top:8px;color:#181614">0%</div>';
+      document.body.appendChild(o);
+      const fill = document.getElementById("lobby-load-fill");
+      const text = document.getElementById("lobby-load-text");
+      let p = 0;
+      const t = setInterval(() => {
+        p = Math.min(100, p + 4);
+        fill.style.width = p + "%";
+        text.textContent = p + "%";
+        if (p >= 100) {
+          clearInterval(t);
+          setTimeout(() => { o.style.opacity = "0"; setTimeout(() => o.remove(), 500); }, 200);
+        }
+      }, 60);
+    })();
+  </script>
+<div id="rotate-hint" style="display:none;position:fixed;inset:0;z-index:999;background:#181614;color:#f5c542;align-items:center;justify-content:center;flex-direction:column;font:900 22px Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">
+  <div style="font-size:56px">⟳</div>
+  <div>PUTAR HP KE POSISI LANDSCAPE</div>
+  <div style="font-size:13px;opacity:.7;margin-top:10px">Permainan dimainkan dalam mode landscape</div>
+</div>
+<script>
+  (function () {
+    const hint = document.getElementById("rotate-hint");
+    function check() {
+      const portrait = window.innerHeight > window.innerWidth;
+      const touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+      hint.style.display = (portrait && touch) ? "flex" : "none";
+    }
+    function tryLandscape() {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+    }
+    document.addEventListener("pointerdown", tryLandscape, { once: false });
+    window.addEventListener("resize", check);
+    window.addEventListener("orientationchange", check);
+    check();
+  })();
+</script>
+<script>
+  (function () {
+    // tombol ⋮ di banner turnamen: aturan, syarat, hadiah, jadwal
+    const sm = [...document.querySelectorAll("small")].find((e) => e.textContent.includes("TOURNAMENT / EVENT BANNER"));
+    if (sm && sm.parentElement) {
+      const host = sm.parentElement;
+      host.style.position = "relative";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "⋮";
+      b.style.cssText = "position:absolute;left:6px;top:4px;z-index:2;font:900 18px Arial;border:2px solid #181614;background:#f5c542;width:30px;height:30px;cursor:pointer";
+      b.addEventListener("click", (e) => { e.stopPropagation(); openModal("TURNAMEN INK MASTERS", tournamentInfoHtml()); });
+      host.appendChild(b);
+    }
+
+    // foto profil dari galeri, disimpan per akun dan diperkecil
+    const user = localStorage.getItem("stickfist_user");
+    const topName = document.getElementById("top-name");
+    if (topName && user) {
+      const key = "stickfist_avatar__" + user;
+      const label = document.createElement("label");
+      label.style.cssText = "display:inline-flex;align-items:center;cursor:pointer;margin-right:10px";
+      const av = document.createElement("img");
+      av.style.cssText = "width:40px;height:40px;border-radius:50%;border:3px solid #181614;object-fit:cover;background:#fbf6e8";
+      if (localStorage.getItem(key)) av.src = localStorage.getItem(key);
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.style.display = "none";
+      inp.addEventListener("change", () => {
+        const f = inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const cv = document.createElement("canvas");
+            cv.width = 128; cv.height = 128;
+            const g = cv.getContext("2d");
+            const side = Math.min(im.width, im.height);
+            g.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, 128, 128);
+            const url = cv.toDataURL("image/jpeg", 0.85);
+            localStorage.setItem(key, url);
+            av.src = url;
+            showToast("Foto profil diperbarui");
+          };
+          im.src = r.result;
+        };
+        r.readAsDataURL(f);
+      });
+      label.append(av, inp);
+      label.addEventListener("click", () => inp.click());
+      topName.parentElement.insertBefore(label, topName);
+    }
+  })();
+</script>
+<script>
+  (function () {
+  })();
+</script>
+<style>
+  [data-mode="TOURNAMENT"] { display: none !important; }
+</style>
+<script>
+  (function () {
+    const sm = [...document.querySelectorAll("small")].find((e) => e.textContent.includes("TOURNAMENT / EVENT BANNER"));
+    if (sm && sm.parentElement) sm.parentElement.style.display = "none";
+  })();
+</script>
+<script>
+  (function () {
+    // catat kehadiran pemain (online terakhir + kota) untuk halaman admin
+    const user = localStorage.getItem("stickfist_user");
+    if (!user) return;
+    const PRES = "stickfist_presence";
+    let loc = null;
+    const prof = currentUser();
+    // dibanned saat sedang main: langsung dikeluarkan
+    if (prof && prof.uid) {
+      db.ref("users/" + prof.uid + "/banned").on("value", (sn) => {
+        if (sn.val()) {
+          auth.signOut().finally(() => { localStorage.removeItem("stickfist_profile"); location.href = "index.html"; });
+        }
+      });
+    }
+    function writePresence() {
+      let all = {};
+      try { all = JSON.parse(localStorage.getItem(PRES) || "{}"); } catch (_) {}
+      all[user] = { t: Date.now(), city: (loc && loc.city) || "", country: (loc && loc.country) || "" };
+      localStorage.setItem(PRES, JSON.stringify(all));
+      if (prof && prof.uid) {
+        db.ref("presence/" + prof.uid).set({ t: Date.now(), name: user, city: (loc && loc.city) || "", country: (loc && loc.country) || "" }).catch(() => {});
+      }
+    }
+    try { loc = JSON.parse(sessionStorage.getItem("stickfist_loc") || "null"); } catch (_) {}
+    if (!loc) {
+      fetch("https://ipapi.co/json/").then((r) => r.json()).then((j) => {
+        loc = { city: j.city, country: j.country_name };
+        sessionStorage.setItem("stickfist_loc", JSON.stringify(loc));
+        writePresence();
+      }).catch(() => {});
+    }
+    writePresence();
+    setInterval(writePresence, 60 * 1000);
+  })();
+</script>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+<script src="online.js"></script>
+</body>
+</html>
